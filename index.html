@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Story</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: black;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 20px;
+    }
+
+    #startBtn {
+      padding: 15px 25px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      background: #00c853;
+      color: white;
+      cursor: pointer;
+    }
+
+    #startBtn:hover {
+      background: #00a844;
+    }
+
+    #storyImage {
+      display: none;
+      max-width: 90%;
+      margin-top: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(255,255,255,0.2);
+    }
+
+    #statusText {
+      margin-top: 15px;
+      font-size: 14px;
+      color: #ccc;
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <h1>My Story</h1>
+
+<button id="startBtn">Start Story</button>
+
+  <br>
+
+  <img id="storyImage" src="" alt="Story Image">
+
+  <div id="statusText"></div>
+
+<audio id="storyAudio" preload="auto"></audio>
+
+  <script>
+    const images = [
+      "pag_001.jpg","pag_002.jpg","pag_003.jpg","pag_004.jpg","pag_005.jpg",
+      "pag_006.jpg","pag_007.jpg","pag_008.jpg","pag_009.jpg","pag_010.jpg"
+    ];
+
+    const audios = [
+      "pag01.mp3","pag02.mp3","pag03.mp3","pag04.mp3","pag05.mp3",
+      "pag06.mp3","pag07.mp3","pag08.mp3","pag09.mp3","pag10.mp3"
+    ];
+
+    let index = 0;
+
+    const img = document.getElementById("storyImage");
+    const audio = document.getElementById("storyAudio");
+    const btn = document.getElementById("startBtn");
+    const status = document.getElementById("statusText");
+
+    function preloadNext(i) {
+      if (i < images.length) {
+        const imgPreload = new Image();
+        imgPreload.src = images[i];
+
+        const audioPreload = new Audio();
+        audioPreload.src = audios[i];
+      }
+    }
+
+    function playNext() {
+      if (index >= images.length) {
+        status.innerText = "Story finished!";
+        return;
+      }
+
+      img.src = images[index];
+      audio.src = audios[index];
+
+      status.innerText = "Playing page " + (index + 1) + " of " + images.length;
+
+      // Preload next assets
+      preloadNext(index + 1);
+
+      audio.load();
+
+      audio.play().then(() => {
+        console.log("Playing:", audios[index]);
+      }).catch(err => {
+        console.log("Playback blocked:", err);
+        status.innerText = "Tap again if audio doesn't start";
+      });
+
+      index++;
+    }
+
+    audio.addEventListener("ended", () => {
+      setTimeout(playNext, 800);
+    });
+
+    btn.addEventListener("click", () => {
+      btn.style.display = "none";
+      img.style.display = "block";
+      playNext();
+    });
+  </script>
+
+</body>
+</html>
